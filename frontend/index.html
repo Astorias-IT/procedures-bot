@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask DB Q&A</title>
+  <link rel="icon" type="image/png" href="./logo.png">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #ffffff;
+    }
+
+    body {
+      background: url("./test.jpg") center center / cover no-repeat fixed;
+    }
+
+    .overlay {
+      min-height: 100vh;
+      background: rgba(0, 0, 0, 0.60);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1000px;
+      height: 96vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(10, 16, 28, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.40);
+    }
+
+    .header {
+      padding: 18px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(90deg, rgba(6,17,44,0.82), rgba(9,14,25,0.65));
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .logo-wrap {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .logo-wrap img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .title {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.74);
+      line-height: 1.35;
+    }
+
+    .header-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .market-bar {
+      display: flex;
+      gap: 12px;
+      padding: 10px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02);
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .market-item {
+      background: rgba(255,255,255,0.08);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .market-up {
+      color: #74ff9b;
+    }
+
+    .market-down {
+      color: #ff7b7b;
+    }
+
+    .quick-actions {
+      padding: 14px 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .message-row {
+      display: flex;
+      width: 100%;
+    }
+
+    .message-row.user {
+      justify-content: flex-end;
+    }
+
+    .message-row.assistant {
+      justify-content: flex-start;
+    }
+
+    .message-card {
+      max-width: 82%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .message-row.user .message-card {
+      background: linear-gradient(135deg, rgba(72,131,255,0.96), rgba(53,108,223,0.96));
+      color: #ffffff;
+      border-bottom-right-radius: 6px;
+    }
+
+    .message-row.assistant .message-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.10));
+      color: #f2f2f2;
+      border-bottom-left-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .welcome-card {
+      max-width: 420px;
+      min-height: 170px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      border-radius: 14px;
+      background: rgba(40,45,60,0.55);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow:
+        0 10px 35px rgba(0,0,0,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .welcome-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .welcome-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .welcome-logo img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .welcome-labels {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .welcome-role {
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    .welcome-name {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .welcome-text {
+      font-size: 17px;
+      line-height: 1.45;
+      color: rgba(255,255,255,0.92);
+      margin-top: auto;
+      text-align: right;
+    }
+
+    .message-meta {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .message-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .status-bar {
+      min-height: 22px;
+      padding: 0 20px 12px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .composer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 18px 20px 20px;
+      background: rgba(0, 0, 0, 0.16);
+    }
+
+    .input-wrap {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    textarea {
+      flex: 1;
+      min-height: 110px;
+      max-height: 240px;
+      resize: vertical;
+      border: none;
+      outline: none;
+      border-radius: 16px;
+      padding: 18px 16px;
+      font-size: 16px;
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.96);
+      color: #111111;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .button-column {
+      width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #5a8fff, #4479ea);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    @media (max-width: 840px) {
+      .app {
+        height: 96vh;
+      }
+
+      .header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .header-left {
+        width: 100%;
+      }
+
+      .input-wrap {
+        flex-direction: column;
+      }
+
+      .button-column {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .button-column button {
+        flex: 1;
+        min-width: 120px;
+      }
+
+      .message-card {
+        max-width: 100%;
+      }
+
+      .welcome-card {
+        max-width: 100%;
+      }
+
+      .welcome-text {
+        font-size: 18px;
+      }
+
+      .market-bar {
+        padding: 10px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <div class="app">
+      <div class="header">
+        <div class="header-left">
+          <div class="logo-wrap">
+            <img src="./logo.png" alt="DB logo">
+          </div>
+
+          <div class="title-wrap">
+            <div class="title">Ask DB Q&amp;A</div>
+            <div class="subtitle">Smart support for DB procedures, ServiceNow, SEANS, and operational guidance</div>
+          </div>
+        </div>
+
+        <div class="header-buttons">
+          <span class="badge">Frontend , 127.0.0.1:8080</span>
+          <span class="badge">Backend , 127.0.0.1:8000</span>
+        </div>
+      </div>
+
+      <div class="market-bar" id="marketBar">
+        <div class="market-item">BTC ...</div>
+        <div class="market-item">ETH ...</div>
+        <div class="market-item">EUR/USD ...</div>
+        <div class="market-item">USD/EUR ...</div>
+        <div class="market-item">USD/ARS ...</div>
+        <div class="market-item">EUR/ARS ...</div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="btn-secondary" onclick="fillPrompt('Create a SEANS for laptop image deployment')">SEANS</button>
+        <button class="btn-secondary" onclick="fillPrompt('Write a ServiceNow work note for laptop assignment')">ServiceNow Note</button>
+        <button class="btn-secondary" onclick="fillPrompt('Summarize the DB procedure in simple steps')">Procedure Summary</button>
+        <button class="btn-secondary" onclick="fillPrompt('Give me a troubleshooting checklist before delivering a laptop')">Checklist</button>
+      </div>
+
+      <div id="chat" class="chat">
+        <div class="message-row assistant">
+          <div class="message-card welcome-card">
+            <div class="welcome-top">
+              <div class="welcome-logo">
+                <img src="./logo.png" alt="DB logo">
+              </div>
+              <div class="welcome-labels">
+                <div class="welcome-role">Assistant</div>
+                <div class="welcome-name">Deutsche Bank Q&amp;A</div>
+              </div>
+            </div>
+
+            <div class="welcome-text">
+              Hi, I'm your Deutsche Bank Assistant. What can I do for you today?
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="statusBar" class="status-bar"></div>
+
+      <div class="composer">
+        <div class="input-wrap">
+          <textarea id="messageInput" placeholder="Make your Question here"></textarea>
+
+          <div class="button-column">
+            <button id="sendBtn" class="btn-primary">Send</button>
+            <button id="clearBtn" class="btn-secondary">Clear Chat</button>
+          </div>
+        </div>
+
+        <div class="hint">
+          Press Enter to send, Shift + Enter for a new line.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/chat";
+
+    const chat = document.getElementById("chat");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusBar = document.getElementById("statusBar");
+    const marketBar = document.getElementById("marketBar");
+
+    function getCurrentTimeLabel() {
+      const now = new Date();
+      return now.toLocaleTimeString();
+    }
+
+    function scrollToBottom() {
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function setLoading(isLoading, text = "") {
+      sendBtn.disabled = isLoading;
+      clearBtn.disabled = isLoading;
+      messageInput.disabled = isLoading;
+      statusBar.textContent = isLoading ? (text || "Thinking...") : "";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text)
+        .then(() => {
+          statusBar.textContent = "Copied to clipboard.";
+          setTimeout(() => {
+            if (!messageInput.disabled) {
+              statusBar.textContent = "";
+            }
+          }, 1400);
+        })
+        .catch(() => {
+          statusBar.textContent = "Could not copy the text.";
+        });
+    }
+
+    function addMessage(role, text, source = "") {
+      const row = document.createElement("div");
+      row.className = `message-row ${role}`;
+
+      const card = document.createElement("div");
+      card.className = "message-card";
+
+      const meta = document.createElement("div");
+      meta.className = "message-meta";
+
+      const label = role === "user" ? "You" : "Deutsche Bank Assistant";
+      meta.textContent = source
+        ? `${label} , ${source} , ${getCurrentTimeLabel()}`
+        : `${label} , ${getCurrentTimeLabel()}`;
+
+      const body = document.createElement("div");
+      body.innerHTML = escapeHtml(text).replace(/\n/g, "<br>");
+
+      card.appendChild(meta);
+      card.appendChild(body);
+
+      if (role === "assistant") {
+        const actions = document.createElement("div");
+        actions.className = "message-actions";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "btn-copy";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => copyText(text));
+
+        actions.appendChild(copyBtn);
+        card.appendChild(actions);
+      }
+
+      row.appendChild(card);
+      chat.appendChild(row);
+      scrollToBottom();
+    }
+
+    function fillPrompt(text) {
+      messageInput.value = text;
+      messageInput.focus();
+    }
+
+async function loadMarketData() {
+  try {
+    const [cryptoResponse, fxResponse] = await Promise.all([
+      fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true"),
+      fetch("https://open.er-api.com/v6/latest/USD")
+    ]);
+
+    const cryptoData = await cryptoResponse.json();
+    const fxData = await fxResponse.json();
+
+    const btc = cryptoData?.bitcoin?.usd ?? null;
+    const btcChange = cryptoData?.bitcoin?.usd_24h_change ?? null;
+
+    const eth = cryptoData?.ethereum?.usd ?? null;
+    const ethChange = cryptoData?.ethereum?.usd_24h_change ?? null;
+
+    const usdToEur = fxData?.rates?.EUR ?? null;
+    const usdToArs = fxData?.rates?.ARS ?? null;
+
+    const eurToUsd = usdToEur ? (1 / usdToEur) : null;
+    const eurToArs = (eurToUsd && usdToArs) ? (eurToUsd * usdToArs) : null;
+
+    const btcClass = typeof btcChange === "number" && btcChange >= 0 ? "market-up" : "market-down";
+    const ethClass = typeof ethChange === "number" && ethChange >= 0 ? "market-up" : "market-down";
+
+    marketBar.innerHTML = `
+      <div class="market-item ${btcClass}">
+        BTC $${btc ? Number(btc).toLocaleString() : "..."} (${typeof btcChange === "number" ? Number(btcChange).toFixed(2) : "0.00"}%)
+      </div>
+      <div class="market-item ${ethClass}">
+        ETH $${eth ? Number(eth).toLocaleString() : "..."} (${typeof ethChange === "number" ? Number(ethChange).toFixed(2) : "0.00"}%)
+      </div>
+      <div class="market-item market-up">
+       EUR/USD ${eurToUsd ? Number(eurToUsd).toFixed(4) : "..."}
+      </div>
+      <div class="market-item market-up">
+       USD/EUR ${usdToEur ? Number(usdToEur).toFixed(4) : "..."}
+      </div>
+      <div class="market-item market-up">
+       USD/ARS ${usdToArs ? Number(usdToArs).toFixed(2) : "..."}
+      </div>
+      <div class="market-item market-up">
+      EUR/ARS ${eurToArs ? Number(eurToArs).toFixed(2) : "..."}
+      </div>   
+    `;
+  } catch (error) {
+    console.error("Market data error:", error);
+    marketBar.innerHTML = `
+      <div class="market-item">BTC unavailable</div>
+      <div class="market-item">ETH unavailable</div>
+      <div class="market-item">EUR/USD unavailable</div>
+      <div class="market-item">USD/EUR unavailable</div>
+      <div class="market-item">USD/ARS unavailable</div>
+      <div class="market-item">EUR/ARS unavailable</div>
+    `;
+  }
+}
+
+    async function sendMessage(customMessage = null) {
+      const message = (customMessage ?? messageInput.value).trim();
+      if (!message) return;
+
+      addMessage("user", message);
+      messageInput.value = "";
+      setLoading(true, "Thinking...");
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ message: message })
+        });
+
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (jsonError) {
+          data = {};
+        }
+
+        if (!response.ok) {
+          if (response.status === 429) {
+            let text = data.answer || "Gemini quota is currently exhausted.";
+
+            if (data.retry_after) {
+              text += `\n\nRetry after: ${data.retry_after}`;
+            }
+
+            if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
+              text += `\n\nSources: ${data.sources.join(", ")}`;
+            }
+
+            addMessage(
+              "assistant",
+              text,
+              data.source || "system"
+            );
+
+          } else if (response.status === 503) {
+            let text = data.answer || "The AI service is temporarily busy. Please try again in a moment.";
+
+            if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
+              text += `\n\nSources: ${data.sources.join(", ")}`;
+            }
+
+            addMessage(
+              "assistant",
+              text,
+              data.source || "system"
+            );
+
+          } else if (response.status === 404) {
+            let text = data.answer || "Configured model was not found.";
+
+            if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
+              text += `\n\nSources: ${data.sources.join(", ")}`;
+            }
+
+            addMessage(
+              "assistant",
+              text,
+              data.source || "system"
+            );
+
+          } else if (response.status === 400) {
+            addMessage(
+              "assistant",
+              data.answer || "Invalid request.",
+              data.source || "system"
+            );
+
+          } else {
+            addMessage(
+              "assistant",
+              data.answer || `Request failed with status ${response.status}.`,
+              data.source || "system"
+            );
+          }
+
+          return;
+        }
+
+        let finalText = data.answer || "No answer returned.";
+
+        if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
+          finalText += `\n\nSources: ${data.sources.join(", ")}`;
+        }
+
+        addMessage(
+          "assistant",
+          finalText,
+          data.source || "unknown"
+        );
+
+      } catch (error) {
+        addMessage(
+          "assistant",
+          "Connection error. Please verify that the FastAPI backend is running on port 8000.",
+          "network"
+        );
+      } finally {
+        setLoading(false);
+        messageInput.focus();
+      }
+    }
+
+    function clearChat() {
+      chat.innerHTML = `
+        <div class="message-row assistant">
+          <div class="message-card welcome-card">
+            <div class="welcome-top">
+              <div class="welcome-logo">
+                <img src="./logo.png" alt="DB logo">
+              </div>
+              <div class="welcome-labels">
+                <div class="welcome-role">Assistant</div>
+                <div class="welcome-name">Deutsche Bank Q&A</div>
+              </div>
+            </div>
+            <div class="welcome-text">
+              Hi, I'm your Deutsche Bank Assistant. What can I do for you today?
+            </div>
+          </div>
+        </div>
+      `;
+      statusBar.textContent = "";
+      messageInput.value = "";
+      messageInput.focus();
+      scrollToBottom();
+    }
+
+    sendBtn.addEventListener("click", () => sendMessage());
+    clearBtn.addEventListener("click", clearChat);
+
+    messageInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+
+    loadMarketData();
+    setInterval(loadMarketData, 60000);
+
+    messageInput.focus();
+  </script>
+</body>
+</html>

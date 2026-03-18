@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.log
+*.db
+*.sqlite3
+*.pdf
+*.xlsx
+*.docx
+node_modules/
